@@ -47,7 +47,7 @@ Ensure that the `Client` created in Mekarge A3 has:
 
 ### Application Configuration
 
-Edit `server.py` file to update following constants:
+Edit `.env` file to update following environment variables:
 
 | Variable                      | Description   |
 | ----------------------------- | ------------- |
@@ -58,7 +58,7 @@ Edit `server.py` file to update following constants:
 ### Running Server
 
 ```bash
-python server.py
+python -m app.main
 ```
 
 ## Development

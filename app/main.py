@@ -1,22 +1,28 @@
+# 2026 Mekarge OSS and Maintainers
+# Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
 import datetime
 import logging
 from typing import Any
 from fastmcp import FastMCP
 from fastmcp.server.auth import OIDCProxy, require_scopes
 
-logger = logging.getLogger(__name__)
+from app.a3_issuer import A3Issuer
 
-ISSUER_PATH = ""
-CLIENT_ID = ""
-CLIENT_SECRET = ""
+from .settings import settings
+from .context import require_context
+
+logger = logging.getLogger(__name__)
 
 
 def create_server() -> FastMCP:
 
+    issuer = A3Issuer(settings.issuer_path)
+
     auth = OIDCProxy(
-        config_url=f"https://a3.mekarge.com/auth/{ISSUER_PATH}/.well-known/openid-configuration",
-        client_id=CLIENT_ID,
-        client_secret=CLIENT_SECRET,
+        config_url=issuer.configuration_url(),
+        client_id=settings.client_id,
+        client_secret=settings.client_secret,
         audience="http://127.0.0.1:8000/mcp",
         base_url="http://127.0.0.1:8000",
         required_scopes=["mcp:call"],
@@ -33,11 +39,10 @@ def create_server() -> FastMCP:
         auth=auth,
     )
 
-    @app.tool(auth=require_scopes("mcp:call"))
+    @app.tool(auth=[require_scopes("mcp:call"), require_context("operation", "addition")])
     async def add_numbers(a: float, b: float) -> dict[str, Any]:
         """
         Add two numbers together.
-        This tool demonstrates basic arithmetic operations with OAuth authentication.
 
         Args:
             a: The first number to add
@@ -52,11 +57,12 @@ def create_server() -> FastMCP:
             "timestamp": datetime.datetime.now().isoformat(),
         }
 
-    @app.tool(auth=require_scopes("mcp:call"))
+    @app.tool(
+        auth=[require_scopes("mcp:call"), require_context("operation", "multiplication")]
+    )
     async def multiply_numbers(x: float, y: float) -> dict[str, Any]:
         """
         Multiply two numbers together.
-        This tool demonstrates basic arithmetic operations with OAuth authentication.
 
         Args:
             x: The first number to multiply
