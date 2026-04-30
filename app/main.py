@@ -1,34 +1,38 @@
 # 2026 Mekarge OSS and Maintainers
-# Licensed under the MIT License. See LICENSE file in the project root for full license information.
+# Licensed under the MIT License. See LICENSE file in the project root
+# for full license information.
 
 import datetime
 import logging
 from typing import Any
+
 from fastmcp import FastMCP
 from fastmcp.server.auth import OIDCProxy, require_scopes
 
 from app.a3_issuer import A3Issuer
-
-from .settings import settings
-from .context import require_context
+from app.context import require_context
+from app.settings import settings
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_AUDIENCE = "http://127.0.0.1:8000/mcp"
+BASE_URL = "http://127.0.0.1:8000"
+REQUIRED_SCOPE = "mcp:call"
+
 
 def create_server() -> FastMCP:
-
     issuer = A3Issuer(settings.issuer_path)
 
     auth = OIDCProxy(
         config_url=issuer.configuration_url(),
         client_id=settings.client_id,
         client_secret=settings.client_secret,
-        audience="http://127.0.0.1:8000/mcp",
-        base_url="http://127.0.0.1:8000",
-        required_scopes=["mcp:call"],
+        audience=DEFAULT_AUDIENCE,
+        base_url=BASE_URL,
+        required_scopes=[REQUIRED_SCOPE],
         extra_authorize_params={
-            "scope": "mcp:call",
-            "resource": "http://127.0.0.1:8000/mcp",
+            "scope": REQUIRED_SCOPE,
+            "resource": DEFAULT_AUDIENCE,
         },
         enable_cimd=False,
     )
@@ -39,7 +43,12 @@ def create_server() -> FastMCP:
         auth=auth,
     )
 
-    @app.tool(auth=[require_scopes("mcp:call"), require_context("operation", "addition")])
+    @app.tool(
+        auth=[
+            require_scopes(REQUIRED_SCOPE),
+            require_context("operation", "addition"),
+        ]
+    )
     async def add_numbers(a: float, b: float) -> dict[str, Any]:
         """
         Add two numbers together.
@@ -54,11 +63,14 @@ def create_server() -> FastMCP:
             "operand_a": a,
             "operand_b": b,
             "result": result,
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.UTC).isoformat(),
         }
 
     @app.tool(
-        auth=[require_scopes("mcp:call"), require_context("operation", "multiplication")]
+        auth=[
+            require_scopes(REQUIRED_SCOPE),
+            require_context("operation", "multiplication"),
+        ]
     )
     async def multiply_numbers(x: float, y: float) -> dict[str, Any]:
         """
@@ -74,7 +86,7 @@ def create_server() -> FastMCP:
             "operand_x": x,
             "operand_y": y,
             "result": result,
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.UTC).isoformat(),
         }
 
     return app

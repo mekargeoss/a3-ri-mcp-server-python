@@ -1,8 +1,8 @@
 # Mekarge MCP Server RI
 
-Python MCP Server reference implementation using Mekarge A3 as Identity Provider. 
+This is a reference implementation of a Python MCP Server using Mekarge A3 as Identity Provider. 
 
-The main idea behind reference implementation is to use widely adopted libraries instead of private libraries, thereby demonstrating the ease of adoption of Mekarge A3. Major dependencies are:
+The main idea behind reference implementations are to use widely adopted libraries instead of private libraries, thereby demonstrating the ease of adoption of Mekarge A3. Major dependencies are:
 
 | Dependency                    | Library       |
 | ----------------------------- | ------------- |
